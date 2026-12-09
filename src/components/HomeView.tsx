@@ -2,6 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { Check, ChevronRight, MapPin, QrCode, Sparkles, Users } from 'lucide-react'
 import hotpot from '@/assets/hotpot.jpg'
 import { Button } from '@/components/ui/button'
+import { getProduct, homeRecommendedProductIds } from '@/data/menu'
+import { money } from '@/lib/utils'
+import type { Product } from '@/types'
 
 const tableOptions = [
   { code: 'A08', areaKey: 'bind.area.hall', seats: 4 },
@@ -11,6 +14,10 @@ const tableOptions = [
 ]
 
 interface HomeViewProps { onBind: (table: string) => void }
+
+const recommendedProducts = homeRecommendedProductIds
+  .map((id) => getProduct(id))
+  .filter((product): product is Product => Boolean(product))
 
 export function HomeView({ onBind }: HomeViewProps) {
   const { t } = useTranslation()
@@ -28,10 +35,31 @@ export function HomeView({ onBind }: HomeViewProps) {
             {t('bind.title_l1')}<br /><span className="text-chili-500">{t('bind.title_l2')}</span>
           </h1>
           <p className="mt-5 max-w-lg text-base leading-7 text-charcoal-500">{t('bind.desc')}</p>
-          <div className="mt-7 flex flex-wrap gap-3 text-sm text-charcoal-700">
+          <div className="mt-6 flex flex-wrap gap-3 text-sm text-charcoal-700">
             {[t('bind.feature1'), t('bind.feature2'), t('bind.feature3')].map((item) => (
               <span key={item} className="flex items-center gap-2 rounded-full bg-white px-3 py-2 shadow-sm"><Check size={15} className="text-chili-500" />{item}</span>
             ))}
+          </div>
+
+          <div className="mt-5">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <h2 className="text-sm font-extrabold text-charcoal-900">{t('bind.recommend_title')}</h2>
+              <p className="text-[11px] font-semibold text-charcoal-500">{t('bind.recommend_hint')}</p>
+            </div>
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              {recommendedProducts.map((product) => (
+                <article key={product.id} className="flex flex-col overflow-hidden rounded-xl border border-charcoal-900/5 bg-white shadow-sm">
+                  <div className="relative h-20 shrink-0 overflow-hidden sm:h-24">
+                    <img src={product.image} alt={t(product.name)} className="h-full w-full object-cover" />
+                    {product.badge && <span className="absolute left-2 top-2 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold leading-4 text-charcoal-900">{t(product.badge)}</span>}
+                  </div>
+                  <div className="flex flex-1 flex-col p-2 sm:p-3">
+                    <h3 className="break-words text-xs font-extrabold leading-4 text-charcoal-900 sm:text-sm sm:leading-5">{t(product.name)}</h3>
+                    <p className="mt-auto pt-2 text-sm font-extrabold text-chili-500 sm:text-base">{money(product.price)} <small className="text-[10px] font-medium text-charcoal-500">{t('menu.from')}</small></p>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 

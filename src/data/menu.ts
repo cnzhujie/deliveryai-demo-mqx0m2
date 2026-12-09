@@ -67,3 +67,6 @@ export const products: Product[] = [
 ]
 
 export const getProduct = (id: string) => products.find((product) => product.id === id)
+
+// 首页「今日推荐」固定选品；缺失 ID 由 HomeView 渲染时过滤。
+export const homeRecommendedProductIds: readonly string[] = ['p1', 'p3', 'p5']
